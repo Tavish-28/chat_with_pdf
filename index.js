@@ -18,19 +18,30 @@ app.post("/uploads", upload.single("pdf"), async (req, res) => {
 
     const dataBuffer = fs.readFileSync(req.file.path);
     const pdfData = await pdf_parser(dataBuffer);
+    const text = pdfData.text;
 
-    fs.unlinkSync(req.file.path); // delete the temp file
-
+    fs.unlinkSync(req.file.path);
+    // delete the temp file
+    const chunks = [];
+    for (let i = 0; i < text.length; i += 500) {
+      chunks.push(text.slice(i, i + 500));
+    }
     res.json({
-      pages: pdfData.numpages,
-      text: pdfData.text,
+      totalChunks: chunks.length,
+      chunks,
     });
-    console.log(pdfData.text);
+    console.log(chunks);
+
+    // res.json({
+    //   pages: pdfData.numpages,
+    //   text: pdfData.text,
+    // });
+    // console.log(pdfData.text);
   } catch (err) {
     res.status(500).send("Could not read the PDF");
   }
 });
 
 app.listen(3000, () => {
-  console.log("hi welcome to 3000  3port");
+  console.log("hi welcome to 3000 port");
 });
