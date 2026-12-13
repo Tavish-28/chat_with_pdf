@@ -5,18 +5,32 @@ const fs = require("fs");
 
 const app = express();
 const upload = multer({ dest: "uploads/" });
+
 app.get("/", (req, res) => {
   res.send("Welcome pdf-reader");
 });
 
 app.post("/uploads", upload.single("pdf"), async (req, res) => {
-  // res.send("File uploaded successfully");
-  const dataBuffer = fs.readFileSync(req.file.path);
-  const pdfData = await pdf_parser(dataBuffer);
-  // const text = pdfData.text;
-  res.send(pdfData);
+  try {
+    if (!req.file) {
+      return res.status(400).send("No file uploaded");
+    }
+
+    const dataBuffer = fs.readFileSync(req.file.path);
+    const pdfData = await pdf_parser(dataBuffer);
+
+    fs.unlinkSync(req.file.path); // delete the temp file
+
+    res.json({
+      pages: pdfData.numpages,
+      text: pdfData.text,
+    });
+    console.log(pdfData.text);
+  } catch (err) {
+    res.status(500).send("Could not read the PDF");
+  }
 });
 
 app.listen(3000, () => {
-  console.log("hi welcome to 3000 port");
+  console.log("hi welcome to 3000  3port");
 });
