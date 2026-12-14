@@ -12,10 +12,12 @@ app.get("/", (req, res) => {
   res.send("Welcome pdf-reader");
 });
 
-const ai = new GoogleGenAI()({
+const ai = new GoogleGenAI({
   apiKey: process.env.Google_APi_KEY,
 });
+
 app.post("/uploads", upload.single("pdf"), async (req, res) => {
+  console.log(req.file);
   try {
     if (!req.file) {
       return res.status(400).send("No file uploaded");
@@ -25,14 +27,13 @@ app.post("/uploads", upload.single("pdf"), async (req, res) => {
     const pdfData = await pdf_parser(dataBuffer);
     const text = pdfData.text;
 
-    fs.unlinkSync(req.file.path);
+    // fs.unlinkSync(req.file.path);
 
     const chunks = text.split("\n");
-    res.json({
-      totalChunks: chunks.length,
-      chunks,
+    const res = await ai.models.generateContext({
+      models: "Gemini 4 Neon",
+      context: `explain this pdf in simple text: ${chunks[0]}`,
     });
-    console.log(chunks);
   } catch (err) {
     res.status(500).send("Could not read the PDF");
   }
