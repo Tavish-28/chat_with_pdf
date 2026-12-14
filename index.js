@@ -26,24 +26,13 @@ app.post("/uploads", upload.single("pdf"), async (req, res) => {
     const text = pdfData.text;
 
     fs.unlinkSync(req.file.path);
-    // delete the temp file
-    // const chunks = [];
-    // for (let i = 0; i < text.length; i += 500) {
-    //   chunks.push(text.slice(i, i + 500));
-    // }
-    // chunks.push(text.split);
+
     const chunks = text.split("\n");
     res.json({
       totalChunks: chunks.length,
       chunks,
     });
     console.log(chunks);
-
-    // res.json({
-    //   pages: pdfData.numpages,4
-    //   text: pdfData.text,
-    // });
-    // console.log(pdfData.text);
   } catch (err) {
     res.status(500).send("Could not read the PDF");
   }
