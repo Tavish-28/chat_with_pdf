@@ -9,6 +9,10 @@ require("dotenv").config();
 const app = express();
 const upload = multer({ dest: "uploads/" });
 
+const ai = new GoogleGenAI({
+  apiKey: process.env.GOOGLE_API_KEY,
+});
+
 async function createEmbedding(text) {
   const response = await ai.models.generateContent({
     model: "gemini-embedding-2", // was "Gemini 4 Neon"
@@ -21,9 +25,6 @@ app.get("/", (req, res) => {
   res.send("Welcome pdf-reader");
 });
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GOOGLE_API_KEY,
-});
 app.post("/uploads", upload.single("pdf"), async (req, res) => {
   // console.log(req.body);
   try {
